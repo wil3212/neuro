@@ -1,6 +1,7 @@
 # Compilador, opções de compilação, bibliotecas e nome do executável
 CC = gcc
-CFLAGS = -Wall -Wextra -pedantic -std=c99 -MMD -MP
+SANFLAGS = -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer 
+CFLAGS = -Wall -Wextra -pedantic -std=c99 -MMD -MP $(SANFLAGS)
 LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 TARGET = main
 
@@ -14,7 +15,7 @@ all: $(TARGET)
 
 # Cria o executável a partir dos arquivos objeto
 $(TARGET): $(OBJ)
-	$(CC) $(OBJ) -o $(TARGET) $(LIBS)
+	$(CC) $(SANFLAGS) $(OBJ) -o $(TARGET) $(LIBS)
 
 # Compila cada arquivo .c em .o usando as flags definidas
 %.o: %.c

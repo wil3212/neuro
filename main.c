@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 
 typedef struct netNode{
@@ -51,7 +52,7 @@ void addNode(HeadNodes* Nodes) {
 }
 void addEdge(HeadEdges* Edges, netNode* from, netNode* to) {
     edgeNode* tmp = (edgeNode*) malloc(sizeof(edgeNode));
-    tmp->value = 0.0;  // vai ser random!!! 
+    tmp->value = (double)rand() / RAND_MAX;  // vai ser random!!! 
     tmp->next = Edges->first;
     Edges->first = tmp;
     tmp->from = from;
@@ -80,9 +81,9 @@ neuroNet* initNetRandom(int inputDim, int outputDim, int layers, int layerDim) {
         addNode(Outputs);
     }
 
-    netNode* tmpInput = Inputs->first;
 
     for (int j=0;j<layerDim;j++) {
+        netNode* tmpInput = Inputs->first;
         addNode(Nodes);
         for (int i=0;i<inputDim;i++) {
             addEdge(Edges,tmpInput,Nodes->first);
@@ -91,33 +92,83 @@ neuroNet* initNetRandom(int inputDim, int outputDim, int layers, int layerDim) {
     }
 
     netNode* tmpPreviousLayer = Nodes->first;
-
     for (int i=0;i<layers - 1;i++) {
-        addNode(Nodes);
-        for (int j=0;j<layerDim;j++) {
-            addEdge(Edges,tmpPreviousLayer,Nodes->first);
-            tmpPreviousLayer = tmpPreviousLayer->next;
+        tmpPreviousLayer = Nodes->first;
+        netNode* tmpPreviousLayer2 = Nodes->first;
+        for (int k=0;k<layerDim;k++) {
+            addNode(Nodes);
+            for (int j=0;j<layerDim;j++) {
+                addEdge(Edges,tmpPreviousLayer,Nodes->first);
+                tmpPreviousLayer = tmpPreviousLayer->next;
+            }
+            tmpPreviousLayer = tmpPreviousLayer2;
         }
     }
     netNode* tmpOutput = Outputs->first;
     for (int j=0;j<layerDim;j++) {
-        for (int i=0;i<inputDim;i++) {
+        for (int i=0;i<outputDim;i++) {
             addEdge(Edges,tmpPreviousLayer,tmpOutput);
             tmpOutput = tmpOutput->next;
         }
+        tmpPreviousLayer = tmpPreviousLayer->next; 
+        tmpOutput = Outputs->first;
     }
     return tmpNet;
 }
 
+void netPrinter(neuroNet* net) {
+    edgeNode* first = net->Edges->first;    
+    while(first) {
+        printf("\n");
+        printf("%f\n",first->value);
+        first = first->next;
+    }
+    
+}
+
+void killHeadNodes(HeadNodes* head) {
+    netNode* tmp = head->first;
+    netNode* tmp2;
+    while (tmp) {
+        tmp2 = tmp->next;
+        free(tmp);
+        tmp = tmp2;
+    }
+    free(head);
+}
+void killHeadEdges(HeadEdges* head) {
+    edgeNode* tmp = head->first;
+    edgeNode* tmp2;
+    while (tmp) {
+        tmp2 = tmp->next;
+        free(tmp);
+        tmp = tmp2;
+    }
+    free(head);
+}
+void netKill(neuroNet* net) {
+    killHeadNodes(net->Nodes);
+    killHeadNodes(net->Inputs);
+    killHeadNodes(net->Outputs);
+    killHeadEdges(net->Edges);
+    free(net);
+}
 
 //--------------------------------------------------------------------------------
-int netCalc(headFloats input, neuroNet net); // Given a vector input, process it through the network gives the result
-int netCalc(headFloats input, neuroNet net) {
-    return 0;
-}   
+//  int netCalc(headFloats input, neuroNet net); // Given a vector input, process it through the network gives the result
+//  int netCalc(headFloats input, neuroNet net) {
+//      return 0;
+//  }   
 
 //--------------------------------------------------------------------------------
 
 int main() {
+    srand(time(NULL));
+    neuroNet* this = initNetRandom(2,4,3,2);
+    netPrinter(this);
+    netKill(this);
+
+
+
     return 0;
 }
